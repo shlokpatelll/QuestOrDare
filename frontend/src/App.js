@@ -201,12 +201,15 @@ const Hero = ({ onJoin }) => {
         <video
           ref={videoRef}
           className="hero-video"
-          src="/media/hero.mp4"
           muted
           playsInline
           preload="auto"
           data-testid="hero-video"
-        />
+          onError={() => {}}
+        >
+          <source src="/media/hero.webm" type="video/webm" />
+          <source src="/media/hero.mp4" type="video/mp4" />
+        </video>
         <div className="hero-veil" />
 
         {/* Top side meta */}
