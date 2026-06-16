@@ -31,7 +31,7 @@ app.add_middleware(
 )
 
 
-def _coerce_objectid(v):
+def _coerce_objectid(v: object) -> object:
     if isinstance(v, ObjectId):
         return str(v)
     return v
@@ -56,18 +56,18 @@ class WaitlistSignupOut(BaseModel):
 
 
 @app.get("/api/health")
-async def health():
+async def health() -> dict[str, str]:
     return {"status": "ok", "service": "questordare"}
 
 
 @app.post("/api/waitlist", response_model=WaitlistSignupOut, status_code=status.HTTP_201_CREATED)
-async def join_waitlist(payload: WaitlistSignupIn):
-    email_lower = payload.email.lower()
+async def join_waitlist(payload: WaitlistSignupIn) -> dict:
+    email_lower: str = payload.email.lower()
     existing = await db.waitlist_signups.find_one({"email": email_lower})
     if existing:
         raise HTTPException(status_code=409, detail="This email is already on the list.")
 
-    doc = {
+    doc: dict = {
         "_id": str(uuid4()),
         "name": payload.name.strip(),
         "email": email_lower,
@@ -79,6 +79,6 @@ async def join_waitlist(payload: WaitlistSignupIn):
 
 
 @app.get("/api/waitlist/count")
-async def waitlist_count():
-    n = await db.waitlist_signups.count_documents({})
+async def waitlist_count() -> dict[str, int]:
+    n: int = await db.waitlist_signups.count_documents({})
     return {"count": n}

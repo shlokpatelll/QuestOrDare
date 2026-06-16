@@ -158,7 +158,15 @@ const Hero = ({ onJoin }) => {
       if (d > 0 && !Number.isNaN(d) && v.readyState >= 1) {
         const target = Math.min(d - 0.05, progress * d);
         if (Math.abs((v.currentTime || 0) - target) > 0.03) {
-          try { v.currentTime = target; } catch (_) {}
+          try {
+            v.currentTime = target;
+          } catch (err) {
+            // Video may not be seekable yet on some browsers; ignore intentionally.
+            if (process.env.NODE_ENV !== "production") {
+              // eslint-disable-next-line no-console
+              console.debug("hero video seek skipped:", err?.message || err);
+            }
+          }
         }
       }
       if (progress < 0.33) setStage(0);
@@ -304,7 +312,7 @@ const Marquee = () => {
     <section className="border-y border-white/8 py-7 overflow-hidden" data-testid="marquee-section">
       <div className="marquee whitespace-nowrap text-[14px] tracking-[0.2em] uppercase text-white/55 font-mono">
         {list.map((t, i) => (
-          <span key={i} className="flex items-center gap-16 shrink-0">
+          <span key={`${t}-${i}`} className="flex items-center gap-16 shrink-0">
             <span className="flex items-center gap-3">
               <Asterisk className="w-3 h-3 text-[var(--rust)]" />
               {t}
@@ -320,16 +328,19 @@ const Marquee = () => {
 const Mechanics = () => {
   const items = [
     {
+      id: "random-quest",
       icon: <Asterisk className="w-5 h-5" />,
       title: "Random Quest",
       body: "Tap start. The app pulls a real-world side quest from the deck — silly, social, and just within reach of public failure.",
     },
     {
+      id: "synced-clock",
       icon: <Circle className="w-5 h-5" />,
       title: "Synced Two-Hour Clock",
       body: "One countdown for the whole group, served from our backend so nobody can fake their stopwatch. 30-min and 5-min alerts hit everyone at once.",
     },
     {
+      id: "proof-or-penalty",
       icon: <Triangle className="w-5 h-5" />,
       title: "Proof or Penalty",
       body: "Drop a short video before the buzzer or you're flagged. Flagged players get dares voted in by the rest of the squad. Plot twist optional.",
@@ -352,7 +363,7 @@ const Mechanics = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/8 border border-white/8">
         {items.map((it, i) => (
           <div
-            key={i}
+            key={it.id}
             className="bg-[#06040a] p-8 md:p-10 flex flex-col gap-6 reveal min-h-[280px]"
             data-testid={`mechanic-card-${i}`}
           >
@@ -411,7 +422,7 @@ const Quests = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-white/8 border border-white/8">
         {quests.map((q, i) => (
-          <article key={i} className="case bg-[#06040a] p-8 md:p-10 reveal" data-testid={`quest-card-${i}`}>
+          <article key={q.tag} className="case bg-[#06040a] p-8 md:p-10 reveal" data-testid={`quest-card-${i}`}>
             <div className="flex items-center justify-between mb-8">
               <span className="eyebrow text-[var(--rust)]">{q.tag}</span>
               <span className="font-mono text-[11px] tracking-[0.2em] text-white/40">QUEST · {String(i + 1).padStart(2, "0")}</span>
@@ -450,7 +461,7 @@ const How = () => {
 
       <ol className="grid grid-cols-1 md:grid-cols-4 gap-px bg-white/8 border border-white/8">
         {steps.map((s, i) => (
-          <li key={i} className="bg-[#06040a] p-8 md:p-10 flex flex-col gap-6 reveal min-h-[260px]" data-testid={`how-step-${i}`}>
+          <li key={s.t} className="bg-[#06040a] p-8 md:p-10 flex flex-col gap-6 reveal min-h-[260px]" data-testid={`how-step-${i}`}>
             <span className="font-mono text-[11px] tracking-[0.22em] text-white/40">STEP 0{i + 1}</span>
             <h3 className="h-display text-[26px] leading-tight">{s.t}</h3>
             <p className="text-white/65 text-[15px] leading-relaxed">{s.d}</p>
@@ -485,7 +496,7 @@ const Stats = () => {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-white/8 border border-white/8">
         {cells.map((c, i) => (
-          <div key={i} className="bg-[#06040a] p-8 md:p-10 reveal" data-testid={`stat-cell-${i}`}>
+          <div key={c.l} className="bg-[#06040a] p-8 md:p-10 reveal" data-testid={`stat-cell-${i}`}>
             <div className="flex items-baseline gap-1">
               <span className="num-xl">{c.n}</span>
               <span className="text-white/40 text-2xl">{c.s}</span>
